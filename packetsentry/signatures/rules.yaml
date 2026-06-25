@@ -11,6 +11,19 @@ policies:
       - "/etc/passwd"
       - "\x90\x90\x90"
       - "' OR '1'='1"
+      - "' OR 1=1--"
+      - "UNION SELECT"
+      - "DROP TABLE"
+      - "<script>"
+      - "onerror="
+      - "javascript:"
+      - "../../../"
+      - "cmd.exe"
+      - "powershell -e"
+      - "wget http"
+      - "curl http"
+      - "${jndi:"
+      - "() { :;"
 
   - name: Rate Limiting
     type: protocol_limit

@@ -1,95 +1,128 @@
 #!/usr/bin/env python3
-"""Generate a synthetic attack.pcap for PacketSentry demo/testing.
+"""Generate a 5-scene synthetic attack PCAP for PacketSentry demo.
 
-Creates a PCAP containing:
-  - SQL injection payload in HTTP request body
-  - XSS payload in HTTP GET parameter
-  - Port scan (SYN packets to 20 ports)
-  - Path traversal attempt
-  - Normal HTTP background traffic
+Scenes:
+  1. Normal baseline (200 packets, 10 flows) — seeds IF/ZScore baseline
+  2. SQL injection (15 packets) — fires Gate 1 (Aho-Corasick)
+  3. Port scan (100 SYN packets, 1 src → 100 dsts) — fires Gate 2
+  4. DDoS fan-in (80 packets, 50 srcs → 1 victim) — fires Gate 2
+  5. XSS payload (10 packets) — fires Gate 1
+
+All IPs from RFC 5737 documentation ranges (192.0.2.x, 198.51.100.x).
+Timestamps spaced so flow_timeout=5.0 triggers cleanly between scenes.
 
 Usage:
-    python scripts/generate_demo_pcap.py          # writes attack.pcap
-    python scripts/generate_demo_pcap.py --out /tmp/demo.pcap
+    python scripts/generate_demo_pcap.py
+    python scripts/generate_demo_pcap.py --out data/demo.pcap
 """
-
 from __future__ import annotations
 
 from pathlib import Path
-
 import typer
 
-app = typer.Typer(help="Generate synthetic attack PCAP for PacketSentry demo.")
+app = typer.Typer()
 
 
 @app.command()
 def generate(
-    out: Path = typer.Option(Path("attack.pcap"), "--out", "-o", help="Output PCAP path."),
+    out: Path = typer.Option(Path("data/demo.pcap"), "--out", "-o"),
 ) -> None:
-    """Write a synthetic attack PCAP to disk."""
+    """Generate synthetic attack PCAP with 5 scenes for demo replay."""
     try:
-        from scapy.all import (
-            IP, TCP, Raw, wrpcap, Ether,
-        )
+        from scapy.all import Ether, IP, TCP, Raw, wrpcap, conf
     except ImportError:
-        typer.echo("ERROR: scapy is required. Run: pip install scapy", err=True)
+        typer.echo("ERROR: pip install scapy", err=True)
         raise typer.Exit(1)
 
+    conf.verb = 0  # suppress MAC/ARP warnings — synthetic IPs have no ARP
+
+    out.parent.mkdir(parents=True, exist_ok=True)
     packets = []
-    attacker = "192.168.1.100"
-    victim = "10.0.0.1"
-    base_sport = 50000
+    t = 0.0  # current timestamp (seconds)
 
-    def _tcp_pkt(sport: int, dport: int, payload: bytes, flags: str = "PA") -> object:
-        return (
-            Ether()
-            / IP(src=attacker, dst=victim)
-            / TCP(sport=sport, dport=dport, flags=flags, seq=1000)
-            / Raw(load=payload)
+    # Fixed MAC so scapy never does ARP resolution for synthetic IPs
+    _FAKE_MAC = "02:00:00:00:00:01"
+
+    def _pkt(
+        src: str,
+        dst: str,
+        sport: int,
+        dport: int,
+        flags: str = "PA",
+        payload: bytes = b"",
+        dt: float = 0.05,
+    ) -> object:
+        nonlocal t
+        t += dt
+        pkt = Ether(src=_FAKE_MAC, dst=_FAKE_MAC) / IP(src=src, dst=dst) / TCP(
+            sport=sport, dport=dport, flags=flags, seq=1000
         )
+        if payload:
+            pkt = pkt / Raw(load=payload)
+        pkt.time = t
+        return pkt
 
-    # Normal HTTP traffic (background)
-    for i in range(10):
-        packets.append(_tcp_pkt(
-            sport=base_sport + i, dport=80,
-            payload=b"GET /index.html HTTP/1.1\r\nHost: example.com\r\n\r\n"
-        ))
+    # ── Scene 1: Normal baseline ──────────────────────────────────────────
+    # 10 flows × 20 pkts. Wide port variety seeds srv_count, diff_srv_rate.
+    NORMAL_SRC = "192.0.2.10"
+    NORMAL_DST = "192.0.2.1"
+    for flow_i in range(10):
+        sport = 50000 + flow_i
+        dport = [80, 443, 53, 22, 8080, 25, 110, 143, 3306, 5432][flow_i]
+        for _ in range(20):
+            packets.append(
+                _pkt(NORMAL_SRC, NORMAL_DST, sport, dport,
+                     payload=b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n")
+            )
+        t += 6.0  # >5s gap forces flow_timeout between flows
 
-    # SQL injection
-    packets.append(_tcp_pkt(
-        sport=base_sport + 100, dport=80,
-        payload=b"POST /login HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded\r\n\r\nuser=admin' OR '1'='1&pass=x"
-    ))
+    # ── Scene 2: SQL injection ─────────────────────────────────────────────
+    ATTACKER = "198.51.100.50"
+    VICTIM = "192.0.2.100"
+    sqli_payloads = [
+        b"POST /login HTTP/1.1\r\n\r\nuser=admin' OR 1=1--&pass=x",
+        b"GET /search?q=UNION+SELECT+*+FROM+users HTTP/1.1\r\n\r\n",
+        b"POST /api HTTP/1.1\r\n\r\n{\"id\": \"1; DROP TABLE users--\"}",
+        b"GET /item?id=1+AND+1=1 HTTP/1.1\r\n\r\n",
+    ]
+    for i, payload in enumerate(sqli_payloads):
+        for _ in range(3):
+            packets.append(_pkt(ATTACKER, VICTIM, 54000 + i, 80, payload=payload))
+    t += 6.0  # scene separator
 
-    # XSS
-    packets.append(_tcp_pkt(
-        sport=base_sport + 101, dport=80,
-        payload=b"GET /search?q=<script>alert(1)</script> HTTP/1.1\r\nHost: example.com\r\n\r\n"
-    ))
+    # ── Scene 3: Port scan (1 src → 100 dsts on port 22) ──────────────────
+    SCANNER = "198.51.100.99"
+    for port_i in range(100):
+        target = f"192.0.2.{(port_i % 254) + 1}"
+        packets.append(_pkt(SCANNER, target, 60000 + port_i, 22, flags="S", dt=0.01))
+    t += 6.0  # scene separator
 
-    # Path traversal
-    packets.append(_tcp_pkt(
-        sport=base_sport + 102, dport=80,
-        payload=b"GET /../../../etc/passwd HTTP/1.1\r\nHost: example.com\r\n\r\n"
-    ))
+    # ── Scene 4: DDoS fan-in (50 srcs → 1 victim port 80) ─────────────────
+    DDOS_VICTIM = "192.0.2.200"
+    for bot_i in range(50):
+        bot_src = f"198.51.100.{(bot_i % 254) + 1}"
+        for _ in range(2):
+            packets.append(
+                _pkt(bot_src, DDOS_VICTIM, 45000 + bot_i, 80,
+                     payload=b"GET / HTTP/1.1\r\n\r\n", dt=0.02)
+            )
+    t += 6.0  # scene separator
 
-    # Port scan (SYN packets to 20 ports)
-    for port in range(20, 40):
-        packets.append(
-            Ether()
-            / IP(src=attacker, dst=victim)
-            / TCP(sport=base_sport + 200 + port, dport=port, flags="S")
-        )
-
-    # Command injection
-    packets.append(_tcp_pkt(
-        sport=base_sport + 103, dport=80,
-        payload=b"POST /exec HTTP/1.1\r\n\r\ncmd=ls; /bin/sh -i"
-    ))
+    # ── Scene 5: XSS payload ───────────────────────────────────────────────
+    XSS_ATTACKER = "198.51.100.77"
+    xss_payloads = [
+        b"GET /page?name=<script>alert(1)</script> HTTP/1.1\r\n\r\n",
+        b"POST /comment HTTP/1.1\r\n\r\nbody=<img+onerror=alert(1)+src=x>",
+        b"GET /profile?bio=javascript:void(0) HTTP/1.1\r\n\r\n",
+    ]
+    for i, payload in enumerate(xss_payloads):
+        for _ in range(3):
+            packets.append(_pkt(XSS_ATTACKER, VICTIM, 55000 + i, 80, payload=payload))
 
     wrpcap(str(out), packets)
     typer.echo(f"[OK] Wrote {len(packets)} packets to {out}")
-    typer.echo("     Run: packetsentry replay attack.pcap --speed 0.0")
+    typer.echo("     Expected alerts: 4 (SQLi, port scan, DDoS, XSS)")
+    typer.echo(f"     Run: packetsentry replay {out} --speed 0 --output json")
 
 
 if __name__ == "__main__":
