@@ -265,3 +265,29 @@ class TestRandomForestDetectorWithModel:
 
     def test_score_is_float(self, detector) -> None:
         assert isinstance(detector.score(_sample_features()), float)
+
+
+# ===================================================================
+# XGBoostDetector — startup feature-name alignment assertion
+# ===================================================================
+
+def test_xgboost_detector_feature_names_match_explainer() -> None:
+    """XGBoostDetector must raise RuntimeError if metadata feature names don't match FEATURE_NAMES."""
+    import json
+    import tempfile
+    from pathlib import Path
+
+    from packetsentry.detection.explainer import FEATURE_NAMES
+    from packetsentry.detection.xgboost_detector import XGBoostDetector
+
+    # Write a metadata file with WRONG feature names
+    bad_meta = {"feature_names": ["wrong_feature"] * len(FEATURE_NAMES)}
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+        json.dump(bad_meta, f)
+        bad_meta_path = f.name
+
+    try:
+        with pytest.raises(RuntimeError, match="Feature name mismatch"):
+            XGBoostDetector(model_path="models/xgb_nslkdd.json", metadata_path=bad_meta_path)
+    finally:
+        Path(bad_meta_path).unlink(missing_ok=True)

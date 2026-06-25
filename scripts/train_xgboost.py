@@ -31,7 +31,6 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.metrics import (
     classification_report, confusion_matrix, roc_auc_score,
 )
-from sklearn.preprocessing import LabelEncoder
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -43,55 +42,54 @@ app = typer.Typer(help="Train XGBoost on NSL-KDD (.txt) dataset.")
 # NSL-KDD column definitions
 # -----------------------------------------------------------------------
 
-# 41 feature columns from NSL-KDD (0-indexed)
-_NSLKDD_FEATURE_COLS = list(range(41))
-_NSLKDD_LABEL_COL = 41  # 42nd column: attack label string
-
-# Categorical features that need label encoding
-_CATEGORICAL_COLS = [1, 2, 3]  # protocol_type, service, flag (NSL-KDD indices)
-
 # Binary labels: 'normal' → 0, everything else → 1
 _NORMAL_LABEL = "normal"
 
-# Map from NSL-KDD 41-feature space → our 23-feature vector.
-# We use the 23 NSL-KDD features our FeatureExtractor already computes.
-# Indices below are within the 41-column NSL-KDD feature set.
-_FEATURE_MAP: dict[str, int] = {
-    "duration":          0,
-    "protocol_type":     1,
-    "src_bytes":         4,
-    "dst_bytes":         5,
-    "flag_syn":         None,  # derived from NSL-KDD "land" + flag field
-    "flag_ack":         None,
-    "flag_fin":         None,
-    "flag_rst":         None,
-    "flag_psh":         None,
-    "packet_count":      None,  # not directly in NSL-KDD, use "count" proxy
-    "avg_packet_size":   None,  # derived
-    "bytes_per_second":  None,  # derived
+# Maps runtime feature name (to_vector() position) → NSL-KDD column index.
+# None means this feature is not in NSL-KDD — pad with 0.0 at training time.
+# Order MUST match FlowFeatures.to_vector() exactly (23 features).
+_FEATURE_MAP: dict[str, int | None] = {
+    "duration":           0,
+    "protocol_type":      1,    # encode: tcp→0, udp→1, icmp→2, other→3
+    "src_bytes":          4,
+    "dst_bytes":          5,
+    "flag_syn":           None,
+    "flag_ack":           None,
+    "flag_fin":           None,
+    "flag_rst":           None,
+    "flag_psh":           None,
+    "packet_count":       None,
+    "avg_packet_size":    None,
+    "bytes_per_second":   None,
     "packets_per_second": None,
-    "count":             22,
-    "srv_count":         23,
-    "dst_host_count":    32,
+    "count":              22,
+    "srv_count":          23,
+    "dst_host_count":     32,
     "dst_host_srv_count": 33,
-    "serror_rate":       25,
-    "rerror_rate":       27,
-    "same_srv_rate":     24,
-    "diff_srv_rate":     26,
-    "src_port":          None,  # not in NSL-KDD, use 0
-    "dst_port":          None,  # not in NSL-KDD, use 0
+    "serror_rate":        25,
+    "rerror_rate":        27,
+    "same_srv_rate":      24,
+    "diff_srv_rate":      26,
+    "src_port":           None,
+    "dst_port":           None,
 }
 
-# The 23 NSL-KDD column indices we will actually use for training.
-# Skips derived features not directly in the dataset.
-# These align closely enough with our live FeatureExtractor features
-# for the model to generalise.
-_TRAIN_COLS = [0, 1, 4, 5, 22, 23, 24, 25, 26, 27, 32, 33, 34, 35, 36, 37,
-               38, 39, 40, 2, 3, 6, 7]  # 23 columns
+# Ordered list of NSL-KDD column indices (or None) derived from _FEATURE_MAP.
+# Position i in this list corresponds to position i in FlowFeatures.to_vector().
+_TRAIN_COLS: list[int | None] = list(_FEATURE_MAP.values())
+
+# Protocol encoding must match FeatureExtractor._protocol_type():
+# TCP(6)→0, UDP(17)→1, ICMP(1)→2, other→3
+_PROTO_ENCODE: dict[str, int] = {"tcp": 0, "udp": 1, "icmp": 2}
 
 
 def _load_nslkdd(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Load NSL-KDD .txt file → (X, y) with binary labels."""
+    """Load NSL-KDD .txt file → (X, y) with binary labels.
+
+    Each output row has exactly 23 features in the same positional order
+    as ``FlowFeatures.to_vector()``.  Features absent from NSL-KDD are
+    padded with ``0.0``.
+    """
     rows_X, rows_y = [], []
     with path.open() as f:
         for line in f:
@@ -101,23 +99,21 @@ def _load_nslkdd(path: Path) -> tuple[np.ndarray, np.ndarray]:
             parts = line.split(",")
             if len(parts) < 42:
                 continue
-
-            features = parts[:41]
             label = parts[41].strip().rstrip(".")
+            row_str = parts[:41]
 
-            # Encode categorical features numerically
-            row = []
-            for i, val in enumerate(features):
-                if i in _CATEGORICAL_COLS:
-                    row.append(hash(val) % 1000)  # fast hash encoding
+            selected = []
+            for col in _TRAIN_COLS:
+                if col is None:
+                    selected.append(0.0)
+                elif col == 1:  # protocol_type: encode to match runtime _protocol_type()
+                    selected.append(float(_PROTO_ENCODE.get(row_str[col].strip(), 3)))
                 else:
                     try:
-                        row.append(float(val))
-                    except ValueError:
-                        row.append(0.0)
+                        selected.append(float(row_str[col]))
+                    except (ValueError, IndexError):
+                        selected.append(0.0)
 
-            # Select the 23 training columns
-            selected = [row[c] if c < len(row) else 0.0 for c in _TRAIN_COLS]
             rows_X.append(selected)
             rows_y.append(0 if label == _NORMAL_LABEL else 1)
 

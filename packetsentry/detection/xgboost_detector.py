@@ -32,18 +32,43 @@ class XGBoostDetector:
 
     Args:
         model_path: Path to ``xgb_nslkdd.json`` (XGBoost native format).
+        metadata_path: Path to ``xgb_metadata.json`` for feature-name
+            alignment check.  If the file exists and its ``feature_names``
+            diverge from :data:`~packetsentry.detection.explainer.FEATURE_NAMES`,
+            a :exc:`RuntimeError` is raised immediately so train/serve skew
+            is caught at startup rather than silently producing wrong scores.
         top_k: Number of top SHAP features to include in explanations.
     """
 
     def __init__(
         self,
         model_path: str = "models/xgb_nslkdd.json",
+        metadata_path: str = "models/xgb_metadata.json",
         top_k: int = 5,
     ) -> None:
         self._loaded = False
         self._model = None
         self._explainer: AlertExplainer | None = None
         self._top_k = top_k
+
+        # Verify feature alignment before loading the model
+        meta_path = Path(metadata_path)
+        if meta_path.exists():
+            try:
+                import json as _json
+                from packetsentry.detection.explainer import FEATURE_NAMES
+                meta = _json.loads(meta_path.read_text())
+                saved_names = meta.get("feature_names", [])
+                if saved_names and saved_names != list(FEATURE_NAMES):
+                    raise RuntimeError(
+                        f"Feature name mismatch: metadata has {saved_names[:3]}... "
+                        f"but runtime expects {list(FEATURE_NAMES)[:3]}... "
+                        "Re-run scripts/train_xgboost.py to fix train/serve skew."
+                    )
+            except RuntimeError:
+                raise
+            except Exception as exc:
+                logger.warning("Could not verify feature names from metadata: %s", exc)
 
         if not Path(model_path).exists():
             logger.warning(
