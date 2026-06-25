@@ -72,6 +72,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+logger.info("CORS allowed origins: %s", _ALLOWED_ORIGINS)
 
 # -----------------------------------------------------------------------
 # Shared singletons — created once at startup
