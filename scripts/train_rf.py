@@ -2,6 +2,7 @@
 
 Usage:
     python scripts/train_rf.py
+    python scripts/train_rf.py --dataset data/nslkdd/ --output models/
 
 Outputs:
     models/rf_nslkdd.pkl    Trained RandomForestClassifier
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import typer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report, roc_auc_score
 from sklearn.preprocessing import StandardScaler
@@ -24,12 +26,38 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 # -----------------------------------------------------------------------
-# NSL-KDD column definitions (same as train_xgboost.py)
+# Feature alignment: to_vector() position → NSL-KDD column index
+# None means the field has no NSL-KDD equivalent → pad with 0.0
 # -----------------------------------------------------------------------
-_CATEGORICAL_COLS = [1, 2, 3]
+_FEATURE_MAP: dict[str, int | None] = {
+    "duration":           0,
+    "protocol_type":      1,
+    "src_bytes":          4,
+    "dst_bytes":          5,
+    "flag_syn":           None,
+    "flag_ack":           None,
+    "flag_fin":           None,
+    "flag_rst":           None,
+    "flag_psh":           None,
+    "packet_count":       None,
+    "avg_packet_size":    None,
+    "bytes_per_second":   None,
+    "packets_per_second": None,
+    "count":              22,
+    "srv_count":          23,
+    "dst_host_count":     32,
+    "dst_host_srv_count": 33,
+    "serror_rate":        25,
+    "rerror_rate":        27,
+    "same_srv_rate":      24,
+    "diff_srv_rate":      26,
+    "src_port":           None,
+    "dst_port":           None,
+}
+
+_TRAIN_COLS: list[int | None] = list(_FEATURE_MAP.values())
+_PROTO_ENCODE: dict[str, int] = {"tcp": 0, "udp": 1, "icmp": 2}
 _NORMAL_LABEL = "normal"
-_TRAIN_COLS = [0, 1, 4, 5, 22, 23, 24, 25, 26, 27, 32, 33, 34, 35, 36, 37,
-               38, 39, 40, 2, 3, 6, 7]  # 23 columns
 
 
 def _load_nslkdd(path: Path) -> tuple[np.ndarray, np.ndarray]:
@@ -43,34 +71,37 @@ def _load_nslkdd(path: Path) -> tuple[np.ndarray, np.ndarray]:
             parts = line.split(",")
             if len(parts) < 42:
                 continue
-
-            features = parts[:41]
             label = parts[41].strip().rstrip(".")
+            row_str = parts[:41]
 
-            row = []
-            for i, val in enumerate(features):
-                if i in _CATEGORICAL_COLS:
-                    row.append(hash(val) % 1000)
+            selected = []
+            for col in _TRAIN_COLS:
+                if col is None:
+                    selected.append(0.0)
+                elif col == 1:
+                    selected.append(float(_PROTO_ENCODE.get(row_str[col].strip(), 3)))
                 else:
                     try:
-                        row.append(float(val))
-                    except ValueError:
-                        row.append(0.0)
+                        selected.append(float(row_str[col]))
+                    except (ValueError, IndexError):
+                        selected.append(0.0)
 
-            selected = [row[c] if c < len(row) else 0.0 for c in _TRAIN_COLS]
             rows_X.append(selected)
             rows_y.append(0 if label == _NORMAL_LABEL else 1)
 
-    X = np.array(rows_X, dtype=np.float32)
-    y = np.array(rows_y, dtype=np.int32)
-    return X, y
+    return np.array(rows_X, dtype=np.float32), np.array(rows_y, dtype=np.int32)
 
 
-def main() -> None:
-    dataset = Path("data/nslkdd")
-    output = Path("models")
+app = typer.Typer(help="Train Random Forest baseline on NSL-KDD dataset.")
+
+
+@app.command()
+def main(
+    dataset: Path = typer.Option(Path("data/nslkdd"), "--dataset", help="NSL-KDD directory"),
+    output: Path = typer.Option(Path("models"), "--output", help="Output directory for .pkl files"),
+) -> None:
+    """Train RandomForest on NSL-KDD and save model + scaler."""
     output.mkdir(exist_ok=True)
-
     train_path = dataset / "KDDTrain+.txt"
     test_path = dataset / "KDDTest+.txt"
 
@@ -122,4 +153,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    app()
