@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiFetch } from "../api/client";
 
 const MODEL_LABELS: Record<string, string> = {
   aho_corasick: "Aho-Corasick",
@@ -42,9 +43,8 @@ export function Settings() {
 
   const handleSave = async () => {
     try {
-      await fetch("http://localhost:8000/api/settings", {
+      await apiFetch("/api/settings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ weights, threshold, iface, bpf_filter: bpf }),
       });
     } catch {
