@@ -66,10 +66,10 @@ async def _run_capture(interface: str, bpf_filter: str) -> None:
     """Background task: sniff packets, feed to pipeline, broadcast events."""
     try:
         from scapy.all import AsyncSniffer
-        from packetsentry.dissector.ethernet import dissect_packet
+        from packetsentry.capture.live import scapy_to_parsed
 
         def _packet_handler(raw_pkt):
-            parsed = dissect_packet(raw_pkt)
+            parsed = scapy_to_parsed(raw_pkt)
             if parsed is None:
                 return
             result = _pipeline.ingest(parsed)
