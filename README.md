@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="#-quick-start"><img src="https://img.shields.io/badge/python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
-  <a href="#-test-suite"><img src="https://img.shields.io/badge/tests-294%20passing-00C853?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"></a>
+  <a href="#-test-suite"><img src="https://img.shields.io/badge/tests-297%20passing-00C853?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests"></a>
   <a href="#-7-model-ensemble"><img src="https://img.shields.io/badge/ensemble-7%20models-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" alt="Models"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="License"></a>
   <a href="#-code-coverage"><img src="https://img.shields.io/badge/coverage-70%25-yellow?style=for-the-badge" alt="Coverage"></a>

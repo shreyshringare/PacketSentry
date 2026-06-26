@@ -36,7 +36,7 @@ demo: install demo-pcap
 	@echo "  Dashboard: http://localhost:5173"
 	@echo "  Replaying attack traffic..."
 	@echo "=============================================="
-	packetsentry replay data/demo.pcap --speed 1.0
+	packetsentry replay data/demo.pcap --speed 1.0 --flow-timeout 5
 
 # ── Development ────────────────────────────────────────────────────────────
 

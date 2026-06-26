@@ -27,4 +27,4 @@ COPY packetsentry/signatures/ ./packetsentry/signatures/
 RUN mkdir -p data && python scripts/generate_demo_pcap.py --out data/demo.pcap
 
 # Default: replay demo PCAP at 1x speed
-CMD ["packetsentry", "replay", "data/demo.pcap", "--speed", "1.0", "--output", "json"]
+CMD ["packetsentry", "replay", "data/demo.pcap", "--speed", "1.0", "--flow-timeout", "5", "--output", "json"]

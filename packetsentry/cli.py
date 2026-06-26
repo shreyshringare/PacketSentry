@@ -84,6 +84,7 @@ def replay(
     speed: float = typer.Option(0.0, help="Replay speed multiplier (0 = max speed)."),
     output: str = typer.Option("table", help="Output format: table or json."),
     bpf: str = typer.Option("", "--bpf", help="BPF filter string (e.g. 'tcp port 80')."),
+    flow_timeout: float = typer.Option(60.0, "--flow-timeout", help="Flow inactivity timeout in seconds (use 5.0 for demo)."),
 ):
     """Replay a PCAP file through the detection pipeline."""
     import time as _time
@@ -117,7 +118,7 @@ def replay(
                 f"gnn={result.scores.get('gnn_detector', 0):.2f}"
             )
 
-    pipeline = DetectionPipeline(alert_callback=on_alert)
+    pipeline = DetectionPipeline(alert_callback=on_alert, flow_timeout=flow_timeout)
 
     if output != "json":
         bpf_note = f"  bpf={bpf!r}" if bpf else ""

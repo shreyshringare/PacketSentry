@@ -44,7 +44,7 @@ services:
       sh -c "
         sleep 5 &&
         while true; do
-          packetsentry replay data/demo.pcap --speed 1.0 --output json;
+          packetsentry replay data/demo.pcap --speed 1.0 --flow-timeout 5 --output json;
           sleep 10;
         done
       "
