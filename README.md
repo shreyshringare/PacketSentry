@@ -20,6 +20,14 @@
 
 ---
 
+> **30-second read:** PacketSentry is a network intrusion detection system (NIDS) that routes every packet through two gates:
+> - **Gate 1 (deterministic):** Aho-Corasick multi-pattern matching — built from scratch, no libraries, O(n) on payload size
+> - **Gate 2 (probabilistic):** 7 ML models vote, weighted ensemble decides. XGBoost + SHAP means every alert explains itself.
+>
+> Clone → `make demo` → dashboard opens at `http://localhost:5173` with a pre-recorded 5-scene attack PCAP playing.
+
+---
+
 ## 🚀 Quick Start
 
 ### Interview mode — shows the full ML pipeline running live
@@ -74,7 +82,7 @@ sudo packetsentry live --interface eth0
 
 ```bash
 python -m pytest tests/ -q
-# 294 passed ✅
+# 297 passed ✅
 ```
 
 ---
@@ -196,7 +204,7 @@ PacketSentry takes a different approach:
    └──────────────────────────┬───────────────────────────────────────┘
                               ▼
               ┌────────────────────────────────────────┐
-              │       Ensemble Arbiter (0.50)          │
+              │       Ensemble Arbiter (0.35)          │
               │  Weighted confidence + FP feedback     │
               └────────────────┬───────────────────────┘
                                ▼
@@ -249,7 +257,7 @@ PacketSentry takes a different approach:
 <details>
 <summary><strong>🧠 Self-Training Detectors</strong></summary>
 
-- **Isolation Forest** self-trains after 500 flows of network baseline
+- **Isolation Forest** self-trains after 100 flows of network baseline
 - **Transformer AE** self-trains after 2000 flows (20 epochs)
 - **GNN** self-trains after 2000 flows on graph topology
 - The ensemble's **FP feedback loop** automatically reduces weights for noisy detectors
@@ -426,7 +434,7 @@ packetsentry/
 │   ├── xgboost_detector.py  # Primary classifier + SHAP explainability
 │   ├── transformer_ae.py    # Temporal anomaly (self-attention encoder)
 │   ├── random_forest.py     # Baseline comparison
-│   ├── isolation_forest.py  # Unsupervised, self-trains on 500 flows
+│   ├── isolation_forest.py  # Unsupervised, self-trains on 100 flows
 │   ├── zscore.py            # Welford online z-score
 │   ├── ensemble.py          # 7-model weighted arbiter + FP feedback
 │   └── explainer.py         # SHAP TreeExplainer wrapper
@@ -530,9 +538,9 @@ Phase 2 — Dissectors + Flow + Features ......... 64 tests  ✅
 Phase 3 — XGB + RF + IF + ZS + Ensemble ........ 55 tests  ✅
 Phase 4 — Transformer AE + GNN + Storage ....... 42 tests  ✅
 Phase 5 — Pipeline + Capture + Alerts ........... 7 tests  ✅
-Phase 6 — Severity + TUI + Integration ......... 53 tests  ✅
+Phase 6 — Severity + TUI + Integration ......... 56 tests  ✅
 ──────────────────────────────────────────────────────────────
-TOTAL                                           294 tests  ✅
+TOTAL                                           297 tests  ✅
 Coverage                                            72%
 ```
 
