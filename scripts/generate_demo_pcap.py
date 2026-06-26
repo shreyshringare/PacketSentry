@@ -5,7 +5,7 @@ Scenes:
   1. Normal baseline (150 flows, ~450 packets) — seeds IF/ZScore baselines
   2. SQL injection (12 packets) — fires Gate 1 (Aho-Corasick)
   3. Port scan (100 SYN packets, 1 src → 100 dsts) — fires Gate 2
-  4. DDoS fan-in (100 packets, 50 srcs → 1 victim) — fires Gate 2
+  4. DDoS SYN flood (150 SYN packets, 50 srcs → 1 victim) — fires Gate 2
   5. XSS payload (9 packets) — fires Gate 1
 
 All IPs from RFC 5737 documentation ranges (192.0.2.x, 198.51.100.x).
@@ -110,14 +110,16 @@ def generate(
         packets.append(_pkt(SCANNER, target, 60000 + port_i, 22, flags="S", dt=0.01))
     t += 6.0  # scene separator
 
-    # ── Scene 4: DDoS fan-in (50 srcs → 1 victim port 80) ─────────────────
+    # ── Scene 4: DDoS SYN flood (50 srcs → 1 victim port 80) ─────────────────
+    # Pure SYN packets, no ACK/data — matches NSL-KDD neptune attack profile:
+    #   flag_syn high, flag_ack=0, serror_rate=1.0 → XGBoost scores as neptune.
     DDOS_VICTIM = "192.0.2.200"
     for bot_i in range(50):
         bot_src = f"198.51.100.{(bot_i % 254) + 1}"
-        for _ in range(2):
+        for _ in range(3):
             packets.append(
                 _pkt(bot_src, DDOS_VICTIM, 45000 + bot_i, 80,
-                     payload=b"GET / HTTP/1.1\r\n\r\n", dt=0.02)
+                     flags="S", dt=0.02)
             )
     t += 6.0  # scene separator
 
