@@ -22,33 +22,43 @@
 
 ## 🚀 Quick Start
 
-Three commands to see live intrusion alerts:
+### Interview mode — shows the full ML pipeline running live
 
 ```bash
-git clone https://github.com/shreyshringare/PacketSentry.git
-cd PacketSentry
+# Prerequisites: Python 3.12, pip
+make demo
+# Opens http://localhost:5173
+# Replays 5-scene attack PCAP: SQLi → port scan → DDoS → XSS
+```
+
+### Recruiter mode — zero setup, needs Docker
+
+```bash
+docker compose up
+# Open http://localhost:5173
+# Attacks replay on loop — dashboard shows live alerts
+```
+
+### CLI only — replay demo attacks
+
+```bash
 pip install -e .
-python scripts/generate_demo_pcap.py        # creates attack.pcap (SQLi, XSS, port scan)
-packetsentry replay attack.pcap --speed 0.0 # table output (default)
-packetsentry replay attack.pcap --output json | jq '.alerts[].severity'  # machine-readable
+python scripts/generate_demo_pcap.py --out data/demo.pcap
+packetsentry replay data/demo.pcap --speed 0.0 --output json
+# → 4 alerts: SQLi (CRITICAL), port scan, DDoS, XSS
 ```
 
-Output:
-```
-Replaying: attack.pcap at speed=0.0x
-  🚨 CRITICAL conf=0.94 aho=0.85 xgb=0.92 gnn=0.31
-  🚨 HIGH     conf=0.78 aho=0.00 xgb=0.81 gnn=0.65
+### Live capture — your actual network traffic
 
-┌─────── Replay Summary ───────┐
-│ Metric   │ Value             │
-│ Packets  │ 12,847            │
-│ Flows    │ 1,234             │
-│ Alerts   │ 42                │
-│ Duration │ 3.21s             │
-└──────────┴───────────────────┘
+```bash
+packetsentry serve &           # start web backend
+packetsentry live --no-tui     # capture your interface
+# Open http://localhost:5173
 ```
 
-> **PCAP replay requires no admin rights.** For live capture, see [Live Capture](#live-capture-with-tui-dashboard) below.
+Requirements: Npcap on Windows, root/CAP\_NET\_RAW on Linux.
+
+---
 
 ### Live Capture with TUI Dashboard
 
