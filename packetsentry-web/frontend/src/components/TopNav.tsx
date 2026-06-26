@@ -16,13 +16,15 @@ export function TopNav() {
 
   return (
     <header className="h-11 border-b-2 border-black bg-white flex items-center justify-between px-4 shrink-0">
-      <button
-        onClick={() => setScreen("overview")}
-        className="flex items-center gap-2 hover:opacity-70 transition-opacity"
-      >
+      <div className="flex items-center gap-2">
         <PixelShield size={18} className="text-gray-900" />
-        <span className="font-bold text-sm tracking-wide">PacketSentry</span>
-      </button>
+        <div className="flex flex-col leading-none">
+          <span className="font-bold text-sm tracking-wide">PacketSentry</span>
+          <span className="text-[7.5px] font-bold text-gray-400 tracking-widest uppercase mt-0.5">
+            STARK INDUSTRIES
+          </span>
+        </div>
+      </div>
 
       <nav className="flex items-center gap-1">
         {TABS.map((tab) => {

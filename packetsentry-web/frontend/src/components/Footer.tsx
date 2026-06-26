@@ -10,31 +10,12 @@ interface FooterProps {
 export function Footer({ variant = "landing" }: FooterProps) {
   if (variant === "dashboard") {
     return (
-      <footer className="shrink-0 border-t-2 border-black bg-black px-4 py-1 flex items-center justify-between gap-4">
-        <span className="font-mono text-[8px] text-gray-500 tracking-wide">
-          © {YEAR} PacketSentry · Authorized use only · Network monitoring may be subject to local laws
-        </span>
-        <div className="flex items-center gap-4">
-          <a
-            href="/privacy"
-            className="font-mono text-[8px] text-gray-500 hover:text-[#00FF41] transition-colors tracking-wide"
-          >
-            Privacy
-          </a>
-          <span className="text-gray-700 text-[8px]">|</span>
-          <a
-            href="/terms"
-            className="font-mono text-[8px] text-gray-500 hover:text-[#00FF41] transition-colors tracking-wide"
-          >
-            Terms
-          </a>
-          <span className="text-gray-700 text-[8px]">|</span>
-          <a
-            href="/disclaimer"
-            className="font-mono text-[8px] text-gray-500 hover:text-[#00FF41] transition-colors tracking-wide"
-          >
-            Legal Disclaimer
-          </a>
+      <footer className="h-6 border-t-2 border-black bg-white flex items-center justify-between px-4 text-[9px] text-gray-400 select-none shrink-0 font-medium tracking-wide">
+        <div>SYSTEM STATUS: SECURE // SENTRY CORE ONLINE</div>
+        <div className="flex items-center gap-1.5">
+          <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">STARK INDUSTRIES</span>
+          <span className="text-gray-300">|</span>
+          <span className="italic tracking-widest text-[8px]">CHANGING THE WORLD FOR A BETTER FUTURE</span>
         </div>
       </footer>
     );
