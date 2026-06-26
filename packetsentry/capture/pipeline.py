@@ -94,7 +94,7 @@ class DetectionPipeline:
         self._aho = AhoCorasick()
         
         # Load Gate 1 Rules
-        rules_path = Path(__file__).parent.parent / "signatures" / "rules.yaml"
+        rules_path = Path(__file__).parent.parent.parent / "signatures" / "rules.yaml"
         loaded_sigs = []
         if rules_path.exists():
             try:
