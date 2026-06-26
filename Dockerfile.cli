@@ -1,0 +1,30 @@
+# Dockerfile.cli — slim PacketSentry CLI image for demo-runner container
+# Used for: packetsentry replay data/demo.pcap (PCAP replay only, no live capture)
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# System deps for XGBoost + numpy
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy package files
+COPY pyproject.toml ./
+COPY packetsentry/ ./packetsentry/
+COPY scripts/ ./scripts/
+
+# Install package (no dev deps)
+RUN pip install --no-cache-dir -e "." 2>/dev/null || pip install --no-cache-dir \
+    xgboost numpy scikit-learn torch chromadb duckdb typer rich textual scapy
+
+# Copy pre-trained models
+COPY models/ ./models/
+COPY packetsentry/signatures/ ./packetsentry/signatures/
+
+# Generate demo PCAP at build time
+RUN mkdir -p data && python scripts/generate_demo_pcap.py --out data/demo.pcap
+
+# Default: replay demo PCAP at 1x speed
+CMD ["packetsentry", "replay", "data/demo.pcap", "--speed", "1.0", "--output", "json"]
