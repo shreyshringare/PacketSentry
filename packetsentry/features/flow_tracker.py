@@ -107,6 +107,7 @@ class Flow:
     protocol: int
     origin_src_ip: str = ""
     origin_dst_ip: str = ""
+    origin_dst_port: int = 0
     start_time: float = 0.0
     end_time: float = 0.0
     packets: deque[ParsedPacket] = field(
@@ -188,6 +189,7 @@ class FlowTracker:
                 protocol=key[4],
                 origin_src_ip=packet.src_ip,
                 origin_dst_ip=packet.dst_ip,
+                origin_dst_port=packet.dst_port,
                 start_time=packet.timestamp,
             )
 

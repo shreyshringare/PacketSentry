@@ -165,20 +165,25 @@ class FeatureExtractor:
         flags = self._count_flags(flow)
 
         with self._flows_lock:
+            # Use original (pre-normalisation) destination so fan-in patterns
+            # (DDoS, repeated scans) register against the actual target host.
+            odst_ip = flow.origin_dst_ip or flow.dst_ip
+            odst_port = flow.origin_dst_port or flow.dst_port
+
             # Connection behaviour (before updating the window)
             count, srv_count = self._time_based_counts(
-                flow.end_time, flow.dst_ip, flow.dst_port,
+                flow.end_time, odst_ip, odst_port,
             )
             dst_host_count, dst_host_srv_count = self._conn_based_counts(
-                flow.dst_ip, flow.dst_port,
+                odst_ip, odst_port,
             )
-            same_srv, diff_srv = self._service_rates(flow.dst_port)
+            same_srv, diff_srv = self._service_rates(odst_port)
 
             # Update the window AFTER computing features for this flow
             self._recent_by_time.append(
-                (flow.end_time, flow.dst_ip, flow.dst_port),
+                (flow.end_time, odst_ip, odst_port),
             )
-            self._recent_by_conn.append((flow.dst_ip, flow.dst_port))
+            self._recent_by_conn.append((odst_ip, odst_port))
 
         return FlowFeatures(
             duration=duration,
