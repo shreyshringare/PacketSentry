@@ -2,11 +2,11 @@
 """Generate a 5-scene synthetic attack PCAP for PacketSentry demo.
 
 Scenes:
-  1. Normal baseline (200 packets, 10 flows) — seeds IF/ZScore baseline
-  2. SQL injection (15 packets) — fires Gate 1 (Aho-Corasick)
+  1. Normal baseline (150 flows, ~450 packets) — seeds IF/ZScore baselines
+  2. SQL injection (12 packets) — fires Gate 1 (Aho-Corasick)
   3. Port scan (100 SYN packets, 1 src → 100 dsts) — fires Gate 2
-  4. DDoS fan-in (80 packets, 50 srcs → 1 victim) — fires Gate 2
-  5. XSS payload (10 packets) — fires Gate 1
+  4. DDoS fan-in (100 packets, 50 srcs → 1 victim) — fires Gate 2
+  5. XSS payload (9 packets) — fires Gate 1
 
 All IPs from RFC 5737 documentation ranges (192.0.2.x, 198.51.100.x).
 Timestamps spaced so flow_timeout=5.0 triggers cleanly between scenes.
@@ -63,18 +63,31 @@ def generate(
         return pkt
 
     # ── Scene 1: Normal baseline ──────────────────────────────────────────
-    # 10 flows × 20 pkts. Wide port variety seeds srv_count, diff_srv_rate.
-    NORMAL_SRC = "192.0.2.10"
+    # 150 compact flows across diverse services — seeds ZScore + IsolationForest
+    # baselines before attack scenes.  3 pkts each (SYN/SYN-ACK/ACK) so
+    # flows remain in _active and are flushed first at end of replay,
+    # guaranteeing the detectors see normal traffic before attacks.
+    NORMAL_SRCS = [
+        "192.0.2.10", "192.0.2.11", "192.0.2.12",
+        "192.0.2.13", "192.0.2.14",
+    ]
     NORMAL_DST = "192.0.2.1"
-    for flow_i in range(10):
-        sport = 50000 + flow_i
-        dport = [80, 443, 53, 22, 8080, 25, 110, 143, 3306, 5432][flow_i]
-        for _ in range(20):
-            packets.append(
-                _pkt(NORMAL_SRC, NORMAL_DST, sport, dport,
-                     payload=b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n")
-            )
-        t += 6.0  # >5s gap forces flow_timeout between flows
+    NORMAL_PORTS = [
+        80, 443, 53, 22, 8080, 25, 110, 143,
+        3306, 5432, 8443, 21, 9200, 6379, 587, 993,
+    ]
+    for flow_i in range(150):
+        src = NORMAL_SRCS[flow_i % len(NORMAL_SRCS)]
+        sport = 49000 + flow_i
+        dport = NORMAL_PORTS[flow_i % len(NORMAL_PORTS)]
+        # Complete 3-way handshake: SYN → SYN-ACK → ACK+data
+        packets.append(_pkt(src, NORMAL_DST, sport, dport, flags="S", dt=0.003))
+        packets.append(_pkt(NORMAL_DST, src, dport, sport, flags="SA", dt=0.003))
+        packets.append(_pkt(src, NORMAL_DST, sport, dport, flags="PA",
+                            payload=b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
+                            dt=0.003))
+        t += 0.05  # 50 ms between flow starts → 150 flows in ~8s PCAP time
+    t += 6.0  # >5s gap separates baseline from attack scenes
 
     # ── Scene 2: SQL injection ─────────────────────────────────────────────
     ATTACKER = "198.51.100.50"

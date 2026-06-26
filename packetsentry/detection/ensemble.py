@@ -17,7 +17,7 @@ The 7 detectors and their initial weights:
     random_forest       0.08     Supervised — baseline comparison
     zscore              0.08     Statistical — Welford online z-score
 
-Decision threshold: 0.50. Weights are renormalised after every feedback
+Decision threshold: 0.35. Weights are renormalised after every feedback
 call so they always sum to 1.0.
 """
 
@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 _MIN_WEIGHT = 0.01  # no detector ever reaches zero
 _RECOVERY_RATE = 0.05   # how fast weight climbs back toward initial per TP
-_THRESHOLD = 0.50
+_THRESHOLD = 0.35
 
 
 @dataclass

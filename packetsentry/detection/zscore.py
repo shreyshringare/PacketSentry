@@ -42,7 +42,7 @@ class ZScoreDetector:
     def __init__(
         self,
         threshold: float = 3.0,
-        min_samples: int = 30,
+        min_samples: int = 5,
     ) -> None:
         self._threshold = threshold
         self._min_samples = min_samples

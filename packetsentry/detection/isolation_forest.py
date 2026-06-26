@@ -39,7 +39,7 @@ class IsolationForestDetector:
     def __init__(
         self,
         contamination: float = 0.05,
-        warmup: int = 500,
+        warmup: int = 100,
         random_state: int = 42,
     ) -> None:
         self._model = IsolationForest(
