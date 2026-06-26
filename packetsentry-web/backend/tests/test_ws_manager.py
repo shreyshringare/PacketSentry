@@ -50,3 +50,16 @@ async def test_broadcast_sends_to_all_clients():
     await manager.broadcast({"type": "stats_update", "pps": 100})
     ws1.send_text.assert_called_once()
     ws2.send_text.assert_called_once()
+
+
+def test_main_has_stats_broadcast_loop() -> None:
+    """main.py must define _stats_broadcast_loop function."""
+    import importlib, sys, os
+    # Add backend dir to path
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+    import main as app_module
+    assert hasattr(app_module, "_stats_broadcast_loop"), \
+        "main.py must define _stats_broadcast_loop()"
+    import asyncio
+    assert asyncio.iscoroutinefunction(app_module._stats_broadcast_loop), \
+        "_stats_broadcast_loop must be an async function"

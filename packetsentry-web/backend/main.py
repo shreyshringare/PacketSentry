@@ -9,6 +9,7 @@ Run:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time as _time
@@ -82,6 +83,27 @@ _pipeline = None
 _store = None
 _arbiter = None
 _vector_store = None
+
+
+async def _stats_broadcast_loop() -> None:
+    """Broadcast pipeline stats to all WS clients every 2 seconds."""
+    while True:
+        try:
+            await asyncio.sleep(2)
+            if _pipeline is not None:
+                stats = _pipeline.stats()
+                await _ws_manager.broadcast(
+                    _ws_manager.make_stats_update(
+                        pps=stats.get("packets", 0),
+                        flows=stats.get("active_flows", 0),
+                        ensemble_conf=0.0,
+                        active_alerts=stats.get("alerts", 0),
+                    )
+                )
+        except asyncio.CancelledError:
+            break
+        except Exception as exc:
+            logger.warning("Stats broadcaster error: %s", exc)
 
 
 @app.on_event("startup")
@@ -167,6 +189,9 @@ async def startup() -> None:
 
     admin_password = os.environ.get("PACKETSENTRY_ADMIN_PASSWORD", "admin")
     auth_router.set_admin_password(admin_password)
+
+    asyncio.create_task(_stats_broadcast_loop())
+    logger.info("Stats broadcaster started — broadcasting every 2s")
 
     logger.info(
         "PacketSentry API started — all components ready",
