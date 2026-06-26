@@ -12,7 +12,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import sys
 import time as _time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -52,10 +54,18 @@ logger = logging.getLogger(__name__)
 
 _START_TIME = _time.time()
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):  # noqa: F811
+    """FastAPI lifespan — replaces deprecated @app.on_event."""
+    await _startup()
+    yield
+
+
 app = FastAPI(
     title="PacketSentry API",
     description="7-model ensemble NIDS — REST + WebSocket API",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 limiter = Limiter(key_func=get_remote_address)
@@ -106,16 +116,15 @@ async def _stats_broadcast_loop() -> None:
             logger.warning("Stats broadcaster error: %s", exc)
 
 
-@app.on_event("startup")
-async def startup() -> None:
+async def _startup() -> None:
     """Instantiate all PacketSentry components and inject into routers."""
     global _pipeline, _store, _arbiter, _vector_store
 
-    import sys
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
     from packetsentry.capture.pipeline import DetectionPipeline
     from packetsentry.alerts.store import DuckDBAlertStore
+    from packetsentry.alerts.severity import confidence_to_severity
     from packetsentry.detection.ensemble import EnsembleArbiter
     from packetsentry.storage.vector_store import ChromaStore
 
@@ -136,7 +145,7 @@ async def startup() -> None:
 
         alert_id = str(uuid.uuid4())
         conf = result.confidence
-        severity = _severity(conf)
+        severity = confidence_to_severity(conf)
 
         # SHAP dict
         shap = {}
@@ -259,16 +268,6 @@ app.include_router(simulate_router.router)
 # -----------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------
-
-_SEVERITY_THRESHOLDS = [(0.90, "CRITICAL"), (0.75, "HIGH"), (0.60, "MED"), (0.0, "LOW")]
-
-
-def _severity(conf: float) -> str:
-    for threshold, label in _SEVERITY_THRESHOLDS:
-        if conf >= threshold:
-            return label
-    return "LOW"
-
 
 def _rule_from_scores(scores: dict[str, float]) -> str:
     """Derive a human-readable rule name from detector scores."""

@@ -90,6 +90,8 @@ class Flow:
         src_port: Port associated with src_ip in the normalised key.
         dst_port: Port associated with dst_ip in the normalised key.
         protocol: IP protocol number.
+        origin_src_ip: IP that sent the first packet (pre-normalisation).
+        origin_dst_ip: IP that received the first packet (pre-normalisation).
         start_time: Timestamp of the first packet.
         end_time: Timestamp of the most recent packet.
         packets: All packets belonging to this flow.
@@ -103,6 +105,8 @@ class Flow:
     src_port: int
     dst_port: int
     protocol: int
+    origin_src_ip: str = ""
+    origin_dst_ip: str = ""
     start_time: float = 0.0
     end_time: float = 0.0
     packets: deque[ParsedPacket] = field(
@@ -182,6 +186,8 @@ class FlowTracker:
                 src_port=key[1],
                 dst_port=key[3],
                 protocol=key[4],
+                origin_src_ip=packet.src_ip,
+                origin_dst_ip=packet.dst_ip,
                 start_time=packet.timestamp,
             )
 

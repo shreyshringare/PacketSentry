@@ -186,7 +186,7 @@ class DetectionPipeline:
                 if self._alert_callback:
                     # We pass None for features since ML was skipped
                     self._alert_callback(
-                        result, None, flow.src_ip, flow.dst_ip, flow.dst_port
+                        result, None, flow.origin_src_ip, flow.origin_dst_ip, flow.dst_port
                     )
                 return result
 
@@ -218,7 +218,7 @@ class DetectionPipeline:
             self._alert_count += 1
             if self._alert_callback:
                 self._alert_callback(
-                    result, features, flow.src_ip, flow.dst_ip, flow.dst_port
+                    result, features, flow.origin_src_ip, flow.origin_dst_ip, flow.dst_port
                 )
 
         return result
