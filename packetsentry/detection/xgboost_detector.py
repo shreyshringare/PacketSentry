@@ -56,6 +56,7 @@ class XGBoostDetector:
         if meta_path.exists():
             try:
                 import json as _json
+
                 from packetsentry.detection.explainer import FEATURE_NAMES
                 meta = _json.loads(meta_path.read_text())
                 saved_names = meta.get("feature_names", [])

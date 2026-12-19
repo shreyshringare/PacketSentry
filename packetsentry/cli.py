@@ -34,8 +34,8 @@ def live(
     no_tui: bool = typer.Option(False, "--no-tui", help="Run headless, log alerts as JSON to stdout."),
 ):
     """Start live packet capture. Use --no-tui for headless JSON output."""
-    from packetsentry.capture.pipeline import DetectionPipeline
     from packetsentry.capture.live import start_live_capture
+    from packetsentry.capture.pipeline import DetectionPipeline
 
     pipeline = DetectionPipeline()
     stop_event = threading.Event()
@@ -43,6 +43,7 @@ def live(
     if no_tui:
         def _on_alert(result, features, src_ip, dst_ip, dst_port):
             import time
+
             from packetsentry.alerts.severity import confidence_to_severity
             print(json.dumps({
                 "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -88,9 +89,10 @@ def replay(
 ):
     """Replay a PCAP file through the detection pipeline."""
     import time as _time
+
+    from packetsentry.alerts.severity import confidence_to_severity
     from packetsentry.capture.pipeline import DetectionPipeline
     from packetsentry.capture.replay import replay_pcap
-    from packetsentry.alerts.severity import confidence_to_severity
 
     _severity_colors = {"CRITICAL": "red", "HIGH": "yellow", "MED": "cyan", "LOW": "white"}
     json_alerts: list[dict] = []
@@ -203,13 +205,13 @@ def bench(
     text_size: str = typer.Option("10MB", help="Synthetic text size."),
 ):
     """Benchmark Aho-Corasick vs naive regex."""
-    import time
-    import re
-    from packetsentry.detection.aho_corasick import AhoCorasick
-
     # Generate patterns
     import random
+    import re
     import string
+    import time
+
+    from packetsentry.detection.aho_corasick import AhoCorasick
     pats = ["".join(random.choices(string.ascii_lowercase, k=8)) for _ in range(patterns)]
 
     # Parse text size
@@ -257,7 +259,8 @@ def serve(
         console.print("[red]uvicorn not installed. Run: pip install uvicorn[standard][/red]")
         raise typer.Exit(1)
 
-    import os, sys
+    import os
+    import sys
     backend_dir = os.path.join(os.path.dirname(__file__), "..", "packetsentry-web", "backend")
     sys.path.insert(0, backend_dir)
     os.chdir(backend_dir)

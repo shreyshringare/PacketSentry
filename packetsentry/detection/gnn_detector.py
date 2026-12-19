@@ -28,8 +28,7 @@ Why GNNs catch attacks Transformers miss:
 from __future__ import annotations
 
 import logging
-from collections import deque, defaultdict
-from typing import Optional
+from collections import defaultdict
 
 import numpy as np
 import torch

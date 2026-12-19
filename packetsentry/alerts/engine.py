@@ -9,7 +9,6 @@ import json
 import logging
 import uuid
 from datetime import datetime
-from typing import Optional
 
 from packetsentry.alerts.severity import confidence_to_severity
 from packetsentry.alerts.store import DuckDBAlertStore

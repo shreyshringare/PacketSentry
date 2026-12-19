@@ -57,7 +57,7 @@ class FeaturePreprocessor:
 
     def fit(
         self, features: list[FlowFeatures] | np.ndarray,
-    ) -> "FeaturePreprocessor":
+    ) -> FeaturePreprocessor:
         """Fit the scaler on a collection of feature vectors.
 
         Args:
@@ -156,7 +156,7 @@ class FeaturePreprocessor:
         logger.info("FeaturePreprocessor saved to %s", path)
 
     @classmethod
-    def load(cls, path: str) -> "FeaturePreprocessor":
+    def load(cls, path: str) -> FeaturePreprocessor:
         """Load a previously saved preprocessor.
 
         Args:

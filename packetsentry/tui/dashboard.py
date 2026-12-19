@@ -190,7 +190,7 @@ class PacketSentryApp(App):
 
     def __init__(
         self,
-        pipeline: "DetectionPipeline | None" = None,
+        pipeline: DetectionPipeline | None = None,
         stop_event: threading.Event | None = None,
         **kwargs,
     ) -> None:

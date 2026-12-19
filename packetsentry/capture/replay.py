@@ -18,13 +18,11 @@ from __future__ import annotations
 import logging
 import time
 from pathlib import Path
-from typing import Callable, Optional
 
 from scapy.all import PcapReader  # type: ignore
 
 from packetsentry.capture.live import scapy_to_parsed
 from packetsentry.capture.pipeline import DetectionPipeline
-from packetsentry.detection.ensemble import DecisionResult
 
 logger = logging.getLogger(__name__)
 

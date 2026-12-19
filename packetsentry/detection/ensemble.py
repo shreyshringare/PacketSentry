@@ -53,7 +53,7 @@ class DecisionResult:
     is_alert: bool
     confidence: float
     scores: dict[str, float]
-    explanation: "ExplanationResult | None" = field(default=None)
+    explanation: ExplanationResult | None = field(default=None)
 
 
 class EnsembleArbiter:
@@ -86,7 +86,7 @@ class EnsembleArbiter:
     def decide(
         self,
         scores: dict[str, float],
-        explanation: "ExplanationResult | None" = None,
+        explanation: ExplanationResult | None = None,
     ) -> DecisionResult:
         """Compute weighted confidence and make alert decision.
 

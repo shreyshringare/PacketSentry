@@ -28,8 +28,8 @@ from dataclasses import dataclass, field
 class TrieNode:
     """Single node in the Aho-Corasick automaton."""
 
-    children: dict[int, "TrieNode"] = field(default_factory=dict)
-    fail: "TrieNode | None" = None
+    children: dict[int, TrieNode] = field(default_factory=dict)
+    fail: TrieNode | None = None
     output: list[str] = field(default_factory=list)
     """Patterns that end at this node (including via output links)."""
 

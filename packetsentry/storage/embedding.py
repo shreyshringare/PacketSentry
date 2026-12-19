@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from packetsentry.features.extractor import FlowFeatures
 from packetsentry.detection.transformer_ae import TransformerAEDetector
+from packetsentry.features.extractor import FlowFeatures
 
 
 class EmbeddingExtractor:

@@ -8,7 +8,7 @@ a similar attack before.
 from __future__ import annotations
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import chromadb
 import numpy as np
@@ -57,7 +57,7 @@ class ChromaStore:
         except Exception as e:
             logger.error(f"Failed to store embedding for alert {alert_id}: {e}")
 
-    def get_embedding(self, alert_id: str) -> "np.ndarray | None":
+    def get_embedding(self, alert_id: str) -> np.ndarray | None:
         """Return the stored embedding for alert_id, or None if not found."""
         try:
             results = self._collection.get(ids=[alert_id], include=["embeddings"])

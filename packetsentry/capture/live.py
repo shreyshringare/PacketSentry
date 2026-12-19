@@ -21,10 +21,9 @@ from __future__ import annotations
 
 import logging
 import threading
-import time
-from typing import Callable, Optional
+from collections.abc import Callable
 
-from scapy.all import IP, TCP, UDP, Ether, sniff  # type: ignore
+from scapy.all import IP, TCP, UDP, sniff  # type: ignore
 
 from packetsentry.capture.pipeline import DetectionPipeline
 from packetsentry.detection.ensemble import DecisionResult

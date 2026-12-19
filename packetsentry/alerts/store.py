@@ -8,7 +8,7 @@ filtering by severity, paginating recent events).
 from __future__ import annotations
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import duckdb
 
@@ -88,7 +88,7 @@ class DuckDBAlertStore:
             logger.error(f"Failed to fetch recent alerts: {e}")
             return []
 
-    def get_alert_by_id(self, alert_id: str) -> Optional[dict[str, Any]]:
+    def get_alert_by_id(self, alert_id: str) -> dict[str, Any] | None:
         """Fetch a single alert by its ID directly from DuckDB.
 
         Args:

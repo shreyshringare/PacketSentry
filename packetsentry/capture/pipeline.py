@@ -19,7 +19,7 @@ Design decisions:
 from __future__ import annotations
 
 import logging
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from packetsentry.detection.aho_corasick import AhoCorasick
 from packetsentry.detection.ensemble import DecisionResult, EnsembleArbiter
@@ -30,7 +30,8 @@ from packetsentry.detection.transformer_ae import TransformerAEDetector
 from packetsentry.detection.xgboost_detector import XGBoostDetector
 from packetsentry.detection.zscore import ZScoreDetector
 from packetsentry.features.extractor import FeatureExtractor, FlowFeatures
-from packetsentry.features.flow_tracker import Flow, FlowTracker, ParsedPacket, flow_key as make_flow_key
+from packetsentry.features.flow_tracker import Flow, FlowTracker, ParsedPacket
+from packetsentry.features.flow_tracker import flow_key as make_flow_key
 from packetsentry.features.preprocessor import FeaturePreprocessor
 
 logger = logging.getLogger(__name__)
@@ -65,8 +66,9 @@ class DetectionPipeline:
         signatures: list[bytes] | None = None,
         alert_callback: Callable[[DecisionResult, FlowFeatures, str, str, int], None] | None = None,
     ) -> None:
-        import yaml
         from pathlib import Path
+
+        import yaml
         
         # --- Features layer ---
         self._tracker = FlowTracker(timeout=flow_timeout)
@@ -98,7 +100,7 @@ class DetectionPipeline:
         loaded_sigs = []
         if rules_path.exists():
             try:
-                with open(rules_path, "r") as f:
+                with open(rules_path) as f:
                     rules_doc = yaml.safe_load(f)
                     for policy in rules_doc.get("policies", []):
                         if policy.get("type") == "payload_signature":
