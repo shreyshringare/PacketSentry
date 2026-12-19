@@ -91,11 +91,10 @@ python -m pytest tests/ -q
 
 | | URL |
 |---|---|
-| **Dashboard** | [https://packet-sentry.vercel.app](https://packet-sentry-git-main-shreyas-shringares-projects.vercel.app/) |
-| **Backend API** | https://packetsentry-production.up.railway.app |
-| **API Docs** | https://packetsentry-production.up.railway.app/docs |
+| **Dashboard** | [https://packet-sentry.vercel.app](https://packet-sentry.vercel.app) |
 
 > Click **TRY DEMO** on the dashboard — no login required. Pre-recorded attack alerts with full SHAP attribution.  
+> The hosted demo runs on pre-recorded data; run `docker compose up` locally for the live API, WebSocket feed and `/docs`.  
 > Admin login available with credentials from the project owner.
 
 > **⚠️ Cloud limitation:** Live packet capture requires raw socket access (`libpcap`/Npcap) which cloud containers block. The Vercel + Railway deployment showcases the UI and pre-recorded demo data. **For full live capture, run locally** — see [Quick Start](#-quick-start).

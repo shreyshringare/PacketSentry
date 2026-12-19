@@ -45,10 +45,16 @@ export function Landing({ onLogin }: { onLogin: () => void }) {
     setLoading(true);
     setDemoError("");
     try {
-      const { access_token, role } = await api.demoToken();
+      // Don't let a sleeping/unreachable backend freeze the demo button.
+      const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("timeout")), 5000),
+      );
+      const { access_token, role } = await Promise.race([api.demoToken(), timeout]);
       login(access_token, role as "admin" | "demo");
     } catch {
-      setDemoError("Backend offline — start the API server first.");
+      // No live API — fall straight through to the pre-recorded demo
+      // instead of showing an error to visitors.
+      handleOfflineDemo();
     } finally {
       setLoading(false);
     }
