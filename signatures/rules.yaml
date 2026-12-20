@@ -133,7 +133,7 @@ policies:
     patterns:
       - "() { :; };"
       - "() { ignored; };"
-      - "() {"
+      # No bare "() {": it matches ordinary JavaScript like "function() {".
 
   # ── DNS Tunneling / Exfil ────────────────────────────────────────────────
   - id: SIG-008
