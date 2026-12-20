@@ -21,7 +21,7 @@ export function TopNav() {
         <div className="flex flex-col leading-none">
           <span className="font-bold text-sm tracking-wide">PacketSentry</span>
           <span className="text-[7.5px] font-bold text-gray-400 tracking-widest uppercase mt-0.5">
-            STARK INDUSTRIES
+            INTRUSION DETECTION
           </span>
         </div>
       </div>

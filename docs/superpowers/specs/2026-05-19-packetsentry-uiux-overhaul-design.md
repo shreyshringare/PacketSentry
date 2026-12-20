@@ -1,4 +1,4 @@
-# Design: PacketSentry UI/UX Overhaul — Stark Industries Cyber-Industrial Redesign
+# Design: PacketSentry UI/UX Overhaul — Cyber-Industrial Redesign
 
 **Date:** 2026-05-19  
 **Status:** APPROVED  
@@ -8,13 +8,13 @@
 
 ## Problem Statement
 
-PacketSentry's web dashboard uses a soft SaaS aesthetic (rounded cards, `shadow-sm`, blue accents, `bg-gray-50`) that undersells the project's industrial/security nature. The redesign pivots to a **Stark Industries + Neo-Brutalist + Cyber-Industrial** visual identity that matches the project's technical depth and makes a stronger first impression for ML/AI and Security/Infra roles.
+PacketSentry's web dashboard uses a soft SaaS aesthetic (rounded cards, `shadow-sm`, blue accents, `bg-gray-50`) that undersells the project's industrial/security nature. The redesign pivots to a **Neo-Brutalist + Cyber-Industrial** visual identity that matches the project's technical depth and makes a stronger first impression for ML/AI and Security/Infra roles.
 
 ---
 
 ## Design Principles
 
-- **Stark Industries:** Utilitarian, corporate-militaristic, high contrast (black / industrial silver / stark white)
+- **Industrial:** Utilitarian, corporate-militaristic, high contrast (black / industrial silver / stark white)
 - **Neo-Brutalist:** Zero rounded corners, thick solid black borders, hard flat offset shadows
 - **Retro Terminal:** Phosphorus green (`#00FF41`) strictly for active states, CRT scanline overlays, monospace data feeds
 
@@ -82,21 +82,21 @@ body {
 
 ### `App.tsx`
 - Root div: `bg-[#C0C0C0]` (was `bg-gray-50`)
-- Add Stark Industries footer above closing tag:
+- Add branded footer above closing tag:
 ```tsx
 <footer className="h-6 border-t-2 border-black bg-white flex items-center justify-between px-4 text-[9px] text-gray-400 select-none shrink-0 font-medium tracking-wide">
   <div>SYSTEM STATUS: SECURE // SENTRY CORE ONLINE</div>
   <div className="flex items-center gap-1.5">
-    <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">STARK INDUSTRIES</span>
+    <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">INTRUSION DETECTION</span>
     <span className="text-gray-300">|</span>
-    <span className="italic tracking-widest text-[8px]">CHANGING THE WORLD FOR A BETTER FUTURE</span>
+    <span className="italic tracking-widest text-[8px]">NIDS v1.0</span>
   </div>
 </footer>
 ```
 
 ### `TopNav.tsx`
 - Header: `bg-white border-b-2 border-black` (was `border-gray-200`)
-- Logo area: add "STARK INDUSTRIES" subtitle in `text-[7.5px] font-bold text-gray-400 tracking-widest uppercase`
+- Logo area: add "INTRUSION DETECTION" subtitle in `text-[7.5px] font-bold text-gray-400 tracking-widest uppercase`
 - PixelShield icon: `text-gray-900` (was `text-blue-600`)
 - Active tab: `bg-black text-[#00FF41] border-2 border-black rounded-none px-3 py-1 text-xs font-bold uppercase tracking-wide`
 - Inactive tab: `bg-transparent text-gray-600 border-2 border-transparent hover:border-black hover:text-black rounded-none`
@@ -272,8 +272,8 @@ These are **read-only** for this phase — zero modifications:
 ## Execution Order
 
 1. `tailwind.config.js` + `src/index.css` — tokens land first
-2. `App.tsx` — canvas bg + Stark footer
-3. `TopNav.tsx` — terminal tabs + Stark co-brand
+2. `App.tsx` — canvas bg + branded footer
+3. `TopNav.tsx` — terminal tabs + subtitle
 4. `StatCards.tsx` — brutalist cards
 5. `LiveCapture.tsx` — terminal prompt + custom dropdown + proto toggles
 6. `PacketStream.tsx` — CRT wrapper + flag highlights
@@ -292,6 +292,6 @@ These are **read-only** for this phase — zero modifications:
 - BPF input shows `root@packetsentry:~$` terminal prompt
 - Packet stream has CRT scanline overlay
 - Settings sliders have flat black knob style
-- Stark Industries footer visible on all screens
+- branded footer visible on all screens
 - All 241 tests still pass (no logic touched)
 - `react-window` List renders correctly at same item heights

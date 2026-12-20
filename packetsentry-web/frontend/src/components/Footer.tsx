@@ -13,9 +13,9 @@ export function Footer({ variant = "landing" }: FooterProps) {
       <footer className="h-6 border-t-2 border-black bg-white flex items-center justify-between px-4 text-[9px] text-gray-400 select-none shrink-0 font-medium tracking-wide">
         <div>SYSTEM STATUS: SECURE // SENTRY CORE ONLINE</div>
         <div className="flex items-center gap-1.5">
-          <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">STARK INDUSTRIES</span>
+          <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">PACKETSENTRY</span>
           <span className="text-gray-300">|</span>
-          <span className="italic tracking-widest text-[8px]">CHANGING THE WORLD FOR A BETTER FUTURE</span>
+          <span className="tracking-widest text-[8px]">NIDS v1.0</span>
         </div>
       </footer>
     );

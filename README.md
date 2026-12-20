@@ -322,10 +322,10 @@ Verify the end-to-end security pipeline (Gate 1 Rules & Gate 2 ML Ensemble) by r
 
 ## Web Dashboard (Phase 2)
 
-A rugged, high-contrast **Stark Industries Cyber-Industrial Neo-Brutalist Dashboard** (built with React 19 + Vite + Tailwind CSS + FastAPI) featuring live WebSocket streaming, instant rule enforcement, and visual ensemble explanation.
+A rugged, high-contrast **cyber-industrial, neo-brutalist dashboard** (built with React 19 + Vite + Tailwind CSS + FastAPI) featuring live WebSocket streaming, instant rule enforcement, and visual ensemble explanation.
 
 ### 🎨 Design Aesthetic & Styling
-* **Militaristic Utilitarianism:** Uses stark `#C0C0C0` (retro industrial brushed steel) backgrounds, sharp solid black borders (`border-2 border-black`), and flat offset neo-brutalist shadows (`shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]`).
+* **Militaristic Utilitarianism:** Uses `#C0C0C0` (retro industrial brushed steel) backgrounds, sharp solid black borders (`border-2 border-black`), and flat offset neo-brutalist shadows (`shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]`).
 * **Phosphor CRT Stream:** Custom scanline filter overlay (`crt-scanlines`) mimicking physical hardware terminal feeds with phosphor-green highlights (`#00FF41`).
 * **No Smooth Delays:** Snappy, immediate feedback transitions with strict monospace typography (`font-mono`) for all packet logs and network dimensions.
 

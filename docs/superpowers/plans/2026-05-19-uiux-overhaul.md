@@ -1,8 +1,8 @@
-# PacketSentry UI/UX Overhaul — Stark Industries Cyber-Industrial Redesign
+# PacketSentry UI/UX Overhaul — Cyber-Industrial Redesign
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Refactor PacketSentry's frontend presentation layer from a soft SaaS aesthetic to a Stark Industries Neo-Brutalist cyber-industrial design with zero changes to state, hooks, API, or virtualization logic.
+**Goal:** Refactor PacketSentry's frontend presentation layer from a soft SaaS aesthetic to a Neo-Brutalist cyber-industrial design with zero changes to state, hooks, API, or virtualization logic.
 
 **Architecture:** Tokens-first approach — Tailwind config + global CSS land in Task 1 so every subsequent component can reference named classes. Each component task is independent and self-contained. `PacketStream.tsx` virtualization props are strictly untouched.
 
@@ -16,8 +16,8 @@
 |------|--------|
 | `packetsentry-web/frontend/tailwind.config.js` | Add `industrial`, `pixel.green` colors + `brutalist` shadow |
 | `packetsentry-web/frontend/src/index.css` | CRT scanlines, blink cursor, fader slider, body bg |
-| `packetsentry-web/frontend/src/App.tsx` | Canvas bg color + Stark Industries footer |
-| `packetsentry-web/frontend/src/components/TopNav.tsx` | Terminal tabs, Stark co-brand, pixel-green active state |
+| `packetsentry-web/frontend/src/App.tsx` | Canvas bg color + branded footer |
+| `packetsentry-web/frontend/src/components/TopNav.tsx` | Terminal tabs, subtitle, pixel-green active state |
 | `packetsentry-web/frontend/src/components/StatCards.tsx` | Brutalist black-border cards, hard shadows, black icon containers |
 | `packetsentry-web/frontend/src/screens/LiveCapture.tsx` | Custom dropdown, terminal BPF prompt, protocol toggles, brutalist buttons |
 | `packetsentry-web/frontend/src/components/PacketStream.tsx` | CRT wrapper, pixel-green flag badges (virtualization untouched) |
@@ -156,7 +156,7 @@ git commit -m "feat(web): add brutalist design tokens — industrial palette, ha
 
 ---
 
-## Task 2: App Shell — Canvas + Stark Footer
+## Task 2: App Shell — Canvas + Branded Footer
 
 **Files:**
 - Modify: `packetsentry-web/frontend/src/App.tsx`
@@ -196,9 +196,9 @@ function AppContent() {
       <footer className="h-6 border-t-2 border-black bg-white flex items-center justify-between px-4 text-[9px] text-gray-400 select-none shrink-0 font-medium tracking-wide">
         <div>SYSTEM STATUS: SECURE // SENTRY CORE ONLINE</div>
         <div className="flex items-center gap-1.5">
-          <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">STARK INDUSTRIES</span>
+          <span className="font-bold text-[8.5px] text-gray-500 tracking-wider">INTRUSION DETECTION</span>
           <span className="text-gray-300">|</span>
-          <span className="italic tracking-widest text-[8px]">CHANGING THE WORLD FOR A BETTER FUTURE</span>
+          <span className="italic tracking-widest text-[8px]">NIDS v1.0</span>
         </div>
       </footer>
     </div>
@@ -226,12 +226,12 @@ Expected: no errors
 
 ```bash
 git add packetsentry-web/frontend/src/App.tsx
-git commit -m "feat(web): brutalist app shell — zinc-200 canvas, Stark Industries footer"
+git commit -m "feat(web): brutalist app shell — zinc-200 canvas, branded footer"
 ```
 
 ---
 
-## Task 3: TopNav — Terminal Tabs + Stark Co-Brand
+## Task 3: TopNav — Terminal Tabs + Subtitle
 
 **Files:**
 - Modify: `packetsentry-web/frontend/src/components/TopNav.tsx`
@@ -262,7 +262,7 @@ export function TopNav() {
         <div className="flex flex-col leading-none">
           <span className="font-bold text-sm tracking-wide">PacketSentry</span>
           <span className="text-[7.5px] font-bold text-gray-400 tracking-widest uppercase mt-0.5">
-            STARK INDUSTRIES
+            INTRUSION DETECTION
           </span>
         </div>
       </div>
@@ -317,7 +317,7 @@ Expected: no errors
 
 ```bash
 git add packetsentry-web/frontend/src/components/TopNav.tsx
-git commit -m "feat(web): brutalist TopNav — terminal tabs, pixel-green active state, Stark co-brand"
+git commit -m "feat(web): brutalist TopNav — terminal tabs, pixel-green active state, subtitle"
 ```
 
 ---
@@ -1131,8 +1131,8 @@ Start dev server: `cd packetsentry-web/frontend && npm run dev`
 Open `http://localhost:5173` and verify:
 
 - [ ] App canvas is `#C0C0C0` brushed-steel gray (not white/gray-50)
-- [ ] Stark Industries footer visible at bottom of every screen
-- [ ] TopNav: active tab has black bg + pixel-green text, "STARK INDUSTRIES" subtitle visible
+- [ ] branded footer visible at bottom of every screen
+- [ ] TopNav: active tab has black bg + pixel-green text, "INTRUSION DETECTION" subtitle visible
 - [ ] Overview: all cards have `border-2 border-black` hard shadow, no rounded corners
 - [ ] Overview → "Active Flows" panel has black border + black section header
 - [ ] AlertFeed empty state shows `> Awaiting threats... _` with blinking cursor
@@ -1149,5 +1149,5 @@ Open `http://localhost:5173` and verify:
 
 ```bash
 git add packetsentry-web/frontend/
-git commit -m "feat(web): complete Stark Industries cyber-industrial redesign — Neo-Brutalist UI overhaul"
+git commit -m "feat(web): complete cyber-industrial redesign — Neo-Brutalist UI overhaul"
 ```
